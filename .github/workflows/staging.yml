@@ -78,6 +78,12 @@ jobs:
       - name: Configure Android SDK Path
         run: |
           echo "sdk.dir=${ANDROID_HOME}" >> local.properties
+      - name: Configure signing (fork)
+        run: |
+          echo "KEYSTORE_PASS=android" >> local.properties
+          echo "ALIAS_NAME=androidkey" >> local.properties
+          echo "ALIAS_PASS=android" >> local.properties
+
       - name: Modify Gradle JVM Args
         run: |
           MEMORY_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
