@@ -108,7 +108,7 @@ public final class ConfigRegistry {
 
     private static boolean unlimitedFavored() {
         try {
-            return tw.nekomimi.nekogram.NekoConfig.unlimitedFavoredStickers.Bool();
+            return tw.nekomimi.nekogram.NekoConfig.unlimitedFavedStickers.Bool();
         } catch (Throwable t) {
             FileLog.e(t);
             return false;
