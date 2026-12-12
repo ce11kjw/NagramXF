@@ -9678,6 +9678,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isPromoDialog(long did, boolean checkLeft) {
+        // [MOD] 接上 NekoConfig.hideProxySponsorChannel（此前该开关无任何实现）
+        if (NekoConfig.hideProxySponsorChannel.Bool() && promoDialogType == PROMO_TYPE_PROXY) {
+            return false;
+        }
         return promoDialog != null && promoDialog.id == did && (!checkLeft || isLeftPromoChannel);
     }
 
