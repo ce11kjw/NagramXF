@@ -58,8 +58,61 @@ public final class ConfigRegistry {
             }
         }
 
+        // [MOD] 服务端下发后按设置覆盖上限（写在 apply 内部，保证每次 config 刷新都生效）
+        applyLimitOverrides(editor);
+
         pendingChanges.addAll(changed);
         return !changed.isEmpty();
+    }
+
+    // [MOD] 置顶/文件夹类上限：对应设置项「解除置顶上限」
+    private static final java.util.Set<String> LIMIT_PINNED_KEYS = new HashSet<>(java.util.Arrays.asList(
+            "dialog_filters_limit_default", "dialog_filters_limit_premium",
+            "dialog_filters_chats_limit_default", "dialog_filters_chats_limit_premium",
+            "dialog_filters_pinned_limit_default", "dialog_filters_pinned_limit_premium",
+            "pinned_dialogs_count_max_default", "pinned_dialogs_count_max_premium",
+            "saved_dialogs_pinned_limit_default", "saved_dialogs_pinned_limit_premium"
+    ));
+    // [MOD] 收藏类上限：对应设置项「解除收藏贴纸上限」
+    private static final java.util.Set<String> LIMIT_FAVORED_KEYS = new HashSet<>(java.util.Arrays.asList(
+            "stickers_faved_limit_default", "stickers_faved_limit_premium",
+            "saved_gifs_limit_default", "saved_gifs_limit_premium"
+    ));
+    private static final int LIMIT_OVERRIDE_VALUE = 1000;
+
+    private void applyLimitOverrides(@NonNull SharedPreferences.Editor editor) {
+        applyLimitOverride(editor, LIMIT_PINNED_KEYS, unlimitedPinned());
+        applyLimitOverride(editor, LIMIT_FAVORED_KEYS, unlimitedFavored());
+    }
+
+    private void applyLimitOverride(@NonNull SharedPreferences.Editor editor, java.util.Set<String> keys, boolean enabled) {
+        if (!enabled) {
+            return;
+        }
+        for (ConfigEntry entry : entries.values()) {
+            if (keys.contains(entry.key())) {
+                editor.putInt(entry.storageKey(), LIMIT_OVERRIDE_VALUE);
+            }
+        }
+    }
+
+    // [MOD] 这两个开关此前只存在于设置页，没有任何代码读取；读取时包一层，避免早期初始化顺序问题
+    private static boolean unlimitedPinned() {
+        try {
+            return tw.nekomimi.nekogram.NekoConfig.unlimitedPinnedDialogs.Bool();
+        } catch (Throwable t) {
+            FileLog.e(t);
+            return false;
+        }
+    }
+
+    private static boolean unlimitedFavored() {
+        try {
+            return tw.nekomimi.nekogram.NekoConfig.unlimitedFavoredStickers.Bool();
+        } catch (Throwable t) {
+            FileLog.e(t);
+            return false;
+        }
     }
 
     /**

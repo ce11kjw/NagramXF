@@ -125,7 +125,8 @@ public class UserConfig extends BaseController {
     }
 
     public static int getMaxAccountCount() {
-        return hasPremiumOnAccounts() ? 5 : 3;
+        // [MOD] 账号槽放开到硬上限，原生是 3（普通）/ 5（会员）
+        return MAX_ACCOUNT_COUNT;
     }
 
     public int getNewMessageId() {
@@ -575,6 +576,10 @@ public class UserConfig extends BaseController {
     }
 
     public boolean isPremium() {
+        // [MOD] 本地会员：开关打开时，所有走 isPremium() 的分支都按会员走
+        if (NekoConfig.localPremium.Bool()) {
+            return true;
+        }
         TLRPC.User user = currentUser;
         if (user == null) {
             return false;

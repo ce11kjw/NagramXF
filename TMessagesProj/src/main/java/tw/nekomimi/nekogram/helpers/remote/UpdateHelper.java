@@ -214,8 +214,10 @@ public class UpdateHelper extends BaseRemoteHelper {
     }
 
     public void checkNewVersionAvailable(Delegate delegate, boolean updateAlways) {
-        this.updateAlways = updateAlways;
-        load(delegate);
+        // [MOD] 内置：不再查询 metadata 频道，直接回调「无更新」
+        if (delegate != null) {
+            delegate.onTLResponse(null, null);
+        }
     }
 
     private static final class InstanceHolder {
